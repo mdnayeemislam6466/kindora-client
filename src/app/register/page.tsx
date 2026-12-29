@@ -1,0 +1,10 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { Navbar } from "@/components/navbar";
+import { authClient } from "@/lib/auth-client";
+export default function Register(){const router=useRouter();const [name,setName]=useState("");const [email,setEmail]=useState("");const [image,setImage]=useState("");const [password,setPassword]=useState("");const [confirm,setConfirm]=useState("");const [busy,setBusy]=useState(false);
+async function submit(e:React.FormEvent){e.preventDefault();if(!/[A-Z]/.test(password)||!/[a-z]/.test(password)||password.length<6){toast.error("Password needs uppercase, lowercase and at least 6 characters.");return}if(password!==confirm){toast.error("Passwords do not match.");return}setBusy(true);const r=await authClient.signUp.email({name,email,password,image:image||undefined});setBusy(false);if(r.error){toast.error(r.error.message||"Registration failed");return}toast.success("Your Kindora account is ready!");router.push("/")}
+return <><Navbar/><main className="container-wide grid min-h-[75vh] place-items-center py-12"><form onSubmit={submit} className="card w-full max-w-md p-8"><p className="text-xs font-black uppercase tracking-widest text-emerald-700">JOIN THE GOOD</p><h1 className="mt-3 text-3xl font-black">Create your account</h1>{[["Full name",name,setName,"text"],["Email",email,setEmail,"email"],["Photo URL",image,setImage,"url"],["Password",password,setPassword,"password"],["Confirm password",confirm,setConfirm,"password"]].map(([label,value,set,type]:any)=><label key={label} className="mt-4 block text-sm font-semibold">{label}<input className="field mt-2" type={type} value={value} onChange={e=>set(e.target.value)} required={label!=="Photo URL"}/></label>)}<button disabled={busy} className="btn btn-primary mt-6 w-full">{busy?"Creating...":"Create account"}</button><p className="mt-6 text-center text-sm opacity-70">Already registered? <Link className="font-bold text-emerald-700" href="/login">Log in</Link></p></form></main></>}

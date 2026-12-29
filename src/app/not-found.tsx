@@ -1,0 +1,1 @@
+import Link from "next/link";export default function NotFound(){return <main className="container-wide grid min-h-screen place-items-center text-center"><div><p className="text-sm font-bold text-emerald-700">404 · NOT FOUND</p><h1 className="mt-3 text-4xl font-black">This page wandered off.</h1><Link className="btn btn-primary mt-6" href="/">Back home</Link></div></main>}

@@ -1,0 +1,11 @@
+"use client";
+import { useEffect,useState } from "react";
+import { Navbar } from "@/components/navbar";
+import { Footer } from "@/components/footer";
+import { EventCard,EventItem } from "@/components/event-card";
+import { Search } from "lucide-react";
+const API=process.env.NEXT_PUBLIC_API_URL||"http://localhost:4000";
+export default function EventsPage(){const [events,setEvents]=useState<EventItem[]>([]);const [q,setQ]=useState("");const [cat,setCat]=useState("All");const [loading,setLoading]=useState(true);
+useEffect(()=>{fetch(`${API}/api/events`).then(r=>r.json()).then(d=>setEvents(d.events||[])).catch(()=>setEvents([])).finally(()=>setLoading(false))},[]);
+const filtered=events.filter(e=>(cat==="All"||e.category===cat)&&`${e.title} ${e.location}`.toLowerCase().includes(q.toLowerCase()));
+return <><Navbar/><main className="container-wide min-h-[60vh] py-16"><p className="text-xs font-black uppercase tracking-[.2em] text-emerald-700">MAKE A DIFFERENCE</p><h1 className="mt-3 text-4xl font-black md:text-5xl">Upcoming events</h1><p className="mt-3 opacity-65">Find a local cause and be part of the change.</p><div className="mt-9 flex flex-col gap-3 sm:flex-row"><div className="relative flex-1"><Search className="absolute left-4 top-3.5 opacity-40" size={18}/><input className="field pl-11" placeholder="Search events or locations..." value={q} onChange={e=>setQ(e.target.value)}/></div><select className="field sm:max-w-56" value={cat} onChange={e=>setCat(e.target.value)}>{["All","Cleanup","Plantation","Donation","Winter Clothes Distribution","Food Distribution","Education","Animal Welfare","Other"].map(c=><option key={c}>{c}</option>)}</select></div>{loading?<div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{[1,2,3,4,5,6].map(x=><div key={x} className="h-80 animate-pulse rounded-3xl bg-black/5 dark:bg-white/10"/>)}</div>:filtered.length?<div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{filtered.map(e=><EventCard key={e._id} event={e}/>)}</div>:<div className="mt-10 rounded-3xl border border-dashed p-12 text-center"><h3 className="font-bold">No matching events yet</h3><p className="mt-2 text-sm opacity-60">Try another search or create a new initiative.</p></div>}</main><Footer/></>}
